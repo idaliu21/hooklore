@@ -1,18 +1,20 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getAllPatterns, getAllTags, getPatternsByTag } from "@/lib/data";
+import {
+  getAllPatterns,
+  getAllTags,
+  getPatternsByTag,
+  isIndexableTagCount,
+} from "@/lib/data";
 import { PatternCard } from "@/components/PatternCard";
+import { PatternComparison } from "@/components/PatternComparison";
 import { TagBadge, AllTagBadge } from "@/components/TagBadge";
 import { Breadcrumbs, type Crumb } from "@/components/Breadcrumbs";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { TAG_INTROS } from "@/content/tag-intros";
 
-/**
- * Tag pages with fewer than this many patterns are kept crawlable (links pass
- * equity) but `noindex` — a 1–2 item listing is near-duplicate thin content that
- * would otherwise bloat the index. Raise/lower to tune what gets indexed.
- */
-const MIN_INDEXABLE_TAG_COUNT = 3;
+/** Above this many rows a comparison table stops helping anyone choose. */
+const MAX_COMPARISON_ROWS = 40;
 
 function tagLabel(slug: string): string {
   return slug
@@ -44,7 +46,7 @@ export async function generateMetadata({
   const cover = patterns[0]?.productPhotos[0] || patterns[0]?.allImages[0];
   const ogImage = cover ? absoluteUrl(cover.full || cover.medium) : undefined;
 
-  const indexable = patterns.length >= MIN_INDEXABLE_TAG_COUNT;
+  const indexable = isIndexableTagCount(patterns.length);
 
   return {
     title,
@@ -170,6 +172,10 @@ export default async function TagPage({
           <PatternCard key={p.id} pattern={p} />
         ))}
       </div>
+
+      {isIndexableTagCount(patterns.length) && patterns.length <= MAX_COMPARISON_ROWS && (
+        <PatternComparison patterns={patterns} label={label} />
+      )}
     </div>
   );
 }

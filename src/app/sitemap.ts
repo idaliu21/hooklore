@@ -1,15 +1,15 @@
 import type { MetadataRoute } from "next";
-import { getAllPatterns, getAllTags, getPatternsByTag } from "@/lib/data";
+import { getAllPatterns, getAllTags, getPatternsByTag, isIndexableTagCount } from "@/lib/data";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 
 // Emitted as a file at build time — see the note in robots.ts.
 export const dynamic = "force-static";
 
 /** A stable reference date so home/tag lastmod doesn't churn on every build. */
-function latestCreatedAt(patterns: ReturnType<typeof getAllPatterns>): Date {
+function latestUpdate(patterns: ReturnType<typeof getAllPatterns>): Date {
   let max = 0;
   for (const p of patterns) {
-    const t = p.createdAt ? Date.parse(p.createdAt) : 0;
+    const t = Date.parse(p.updatedAt || p.createdAt || "");
     if (!Number.isNaN(t) && t > max) max = t;
   }
   return max ? new Date(max) : new Date(0);
@@ -17,8 +17,8 @@ function latestCreatedAt(patterns: ReturnType<typeof getAllPatterns>): Date {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const patterns = getAllPatterns();
-  const tags = getAllTags();
-  const siteLastMod = latestCreatedAt(patterns);
+  const tags = getAllTags().filter((t) => isIndexableTagCount(t.count));
+  const siteLastMod = latestUpdate(patterns);
 
   const patternUrls: MetadataRoute.Sitemap = patterns.map((p) => {
     // Feed product photos to Google Images (visual-traffic goal).
@@ -28,7 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     return {
       url: absoluteUrl(`/pattern/${p.slug}`),
-      lastModified: p.createdAt ? new Date(p.createdAt) : siteLastMod,
+      lastModified: latestUpdate([p]),
       changeFrequency: "monthly" as const,
       priority: 0.8,
       ...(images.length ? { images } : {}),
@@ -37,7 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const tagUrls: MetadataRoute.Sitemap = tags.map((t) => ({
     url: absoluteUrl(`/tag/${t.slug}`),
-    lastModified: latestCreatedAt(getPatternsByTag(t.slug)),
+    lastModified: latestUpdate(getPatternsByTag(t.slug)),
     changeFrequency: "weekly" as const,
     priority: 0.6,
   }));

@@ -34,6 +34,18 @@ export function getAllTags(): TagInfo[] {
     .sort((a, b) => b.count - a.count);
 }
 
+/**
+ * Tag pages with fewer than this many patterns are kept crawlable (links pass
+ * equity) but `noindex` — a 1–2 item listing is near-duplicate thin content that
+ * would otherwise bloat the index. Raise/lower to tune what gets indexed. The
+ * sitemap uses the same cut-off, so it never lists a noindexed URL.
+ */
+const MIN_INDEXABLE_TAG_COUNT = 3;
+
+export function isIndexableTagCount(count: number): boolean {
+  return count >= MIN_INDEXABLE_TAG_COUNT;
+}
+
 export function getAllSlugs(): string[] {
   return patterns.map((p) => p.slug);
 }

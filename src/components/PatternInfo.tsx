@@ -17,13 +17,16 @@ export function PatternInfo({ meta }: { meta?: PatternMeta }) {
   if (!meta) return null;
   if (!meta.intro && !hasSpecs(meta) && !meta.abbreviationsUsed?.length) return null;
 
-  const specs: { label: string; value?: string }[] = [
+  // Hook, yarn and size come from the original post. When the designer left one
+  // out, say so: readers (and AI assistants) otherwise can't tell "not given"
+  // from "missing on this page".
+  const specs: { label: string; value?: string; fromDesigner?: boolean }[] = [
     { label: "Difficulty", value: meta.difficulty },
-    { label: "Hook", value: meta.hookSize },
-    { label: "Yarn", value: meta.yarnWeight },
-    { label: "Finished size", value: meta.finishedSize },
+    { label: "Hook", value: meta.hookSize, fromDesigner: true },
+    { label: "Yarn", value: meta.yarnWeight, fromDesigner: true },
+    { label: "Finished size", value: meta.finishedSize, fromDesigner: true },
     { label: "Time", value: meta.estimatedTime },
-  ].filter((s) => s.value);
+  ].filter((s) => s.value || s.fromDesigner);
 
   return (
     <section className="mt-6 rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm">
@@ -38,7 +41,11 @@ export function PatternInfo({ meta }: { meta?: PatternMeta }) {
               <dt className="text-[11px] uppercase tracking-wider text-stone-400">
                 {s.label}
               </dt>
-              <dd className="text-sm font-medium text-stone-800">{s.value}</dd>
+              {s.value ? (
+                <dd className="text-sm font-medium text-stone-800">{s.value}</dd>
+              ) : (
+                <dd className="text-sm text-stone-500">Not stated by the designer</dd>
+              )}
             </div>
           ))}
         </dl>
@@ -88,6 +95,13 @@ export function PatternInfo({ meta }: { meta?: PatternMeta }) {
         <p className="mt-4 text-xs text-stone-500">
           <span className="uppercase tracking-wider text-stone-400">Stitches used: </span>
           {meta.abbreviationsUsed.join(", ")}
+        </p>
+      )}
+
+      {meta.terms?.includes("no_commercial") && (
+        <p className="mt-4 text-xs text-stone-500">
+          <span className="uppercase tracking-wider text-stone-400">Designer&rsquo;s terms: </span>
+          personal use only. Please don&rsquo;t sell items made from this pattern.
         </p>
       )}
     </section>

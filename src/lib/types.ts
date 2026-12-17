@@ -42,6 +42,11 @@ export interface PatternMeta {
   /** Crochet abbreviations actually used in this pattern (e.g. ["sc", "inc"]). */
   abbreviationsUsed?: string[];
   faq?: PatternFaq[];
+  /**
+   * Usage terms the designer states in the original post or chart:
+   * "no_commercial", "no_repost", "credit_required". Absent = nothing stated.
+   */
+  terms?: string[];
 }
 
 export interface Pattern {
