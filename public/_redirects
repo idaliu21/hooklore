@@ -18,6 +18,14 @@
 /pattern/69c6284800000000230110f0  /pattern/earth-globe-pendant  301
 /pattern/6942540d000000001e0004c2  /pattern/round-scalloped-coaster  301
 
+# Patterns taken down on 2026-12-17. Temporary (302), so a page that comes back
+# is not shadowed by cached redirects; existing Pins land on a related tag.
+/pattern/jessie-amigurumi-doll  /tag/doll  302
+/pattern/bird-symbol-chart-by-gribatch-la-2022  /tag/motif  302
+/pattern/zero-sew-office-worker-charm-doll  /tag/doll  302
+/pattern/begonia-potted-plant-fridge-magnet  /tag/flower  302
+/pattern/sun-star-person  /tag/doll  302
+
 # Images are served from this deployment, so no rule is needed here.
 #
 # When they do move to R2, add:
